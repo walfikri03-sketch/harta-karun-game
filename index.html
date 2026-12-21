@@ -966,12 +966,111 @@
     padding:0;
     position:relative;
     overflow:hidden;
-    transition:transform .12s ease,background-color .18s ease,border-color .18s ease,box-shadow .12s ease;
+    transition:translate .12s ease,scale .12s ease,background-color .18s ease,border-color .18s ease,box-shadow .12s ease;
   }
-  .cell:not(.open):hover{transform:translateY(-2px)}
-  .cell:not(.open):active{transform:scale(.93)}
+  .cell:not(.open):hover{translate:0 -2px}
+  .cell:not(.open):active{scale:.93}
   .cell.open{background:var(--surface);color:var(--ink);cursor:default}
   .cell.boom{background:var(--danger);color:#FFFFFF}
+  .grid.board-lock .cell{pointer-events:none}
+
+  /* ===== Continuous Per-Theme Idle & One-Shot Entrance Tile Animations ===== */
+  @keyframes tileEnter{
+    from{opacity:0;transform:translate3d(0,10px,0) scale(.92)}
+    to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  }
+  /* Theme 1 (Grand Line): gentle chest sway on ship/map + subtle clasp gleam */
+  @keyframes idleGrandline{
+    0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+    25%{transform:translate3d(0,-3px,0) rotate(-1.3deg)}
+    50%{transform:translate3d(0,1.5px,0) rotate(0deg)}
+    75%{transform:translate3d(0,-2.5px,0) rotate(1.3deg)}
+  }
+  @keyframes claspGleam{
+    0%,74%,100%{opacity:0;transform:translate3d(-130%,0,0) skewX(-20deg)}
+    84%{opacity:.55}
+    94%{opacity:0;transform:translate3d(140%,0,0) skewX(-20deg)}
+  }
+  /* Theme 2 (Galaxy): calm zero-gravity planet float + subtle orbital ring breath */
+  @keyframes idleGalaxy{
+    0%,100%{transform:translate3d(0,0,0) scale(1)}
+    50%{transform:translate3d(0,-3.5px,0) scale(1.022)}
+  }
+  @keyframes ringBreath{
+    0%,100%{transform:rotate(-24deg) scale(1);opacity:.52}
+    50%{transform:rotate(-18deg) scale(1.05);opacity:.95}
+  }
+  @keyframes starBreath{
+    0%,100%{opacity:.86}
+    50%{opacity:1}
+  }
+  /* Theme 3 (Hutan): organic mossy-stone forest breeze sway */
+  @keyframes idleHutan{
+    0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+    33%{transform:translate3d(1px,-2.5px,0) rotate(1deg) scale(1.015)}
+    66%{transform:translate3d(-1px,-1.5px,0) rotate(-1deg) scale(.992)}
+  }
+  /* Theme 4 (Retro Arcade): stepped pixel bob + economical neon blink (zero blur) */
+  @keyframes idleArcade{
+    0%{transform:translate3d(0,0,0)}
+    25%{transform:translate3d(0,-2px,0)}
+    50%{transform:translate3d(0,-4px,0)}
+    75%{transform:translate3d(0,-2px,0)}
+    100%{transform:translate3d(0,0,0)}
+  }
+  @keyframes arcadeBlink{
+    0%,88%,100%{opacity:1}
+    91%,95%{opacity:.36}
+  }
+
+  /* Active idle state (only unopened cells while game is active & not over) */
+  :root[data-kid="grandline"] .grid.board-live .cell:not(.open){
+    animation:idleGrandline var(--idle-dur,3s) ease-in-out var(--idle-delay,0s) infinite;
+  }
+  :root[data-kid="grandline"] .grid.board-live .cell.cell-enter:not(.open){
+    animation:
+      tileEnter 360ms cubic-bezier(.22,1,.36,1) var(--enter-delay,0ms) 1 both,
+      idleGrandline var(--idle-dur,3s) ease-in-out calc(var(--enter-delay,0ms) + 360ms) infinite;
+  }
+  :root[data-kid="grandline"] .grid.board-live .cell:not(.open) .cell-mark::after{
+    animation:claspGleam calc(var(--idle-dur,3s) * 1.45) ease-in-out var(--idle-delay,0s) infinite;
+  }
+
+  :root[data-kid="galaxy"] .grid.board-live .cell:not(.open){
+    animation:idleGalaxy var(--idle-dur,3s) ease-in-out var(--idle-delay,0s) infinite;
+  }
+  :root[data-kid="galaxy"] .grid.board-live .cell.cell-enter:not(.open){
+    animation:
+      tileEnter 360ms cubic-bezier(.22,1,.36,1) var(--enter-delay,0ms) 1 both,
+      idleGalaxy var(--idle-dur,3s) ease-in-out calc(var(--enter-delay,0ms) + 360ms) infinite;
+  }
+  :root[data-kid="galaxy"] .grid.board-live .cell:not(.open)::before{
+    animation:ringBreath var(--idle-dur,3s) ease-in-out var(--idle-delay,0s) infinite;
+  }
+  :root[data-kid="galaxy"] .grid.board-live .cell:not(.open) .cell-mark{
+    animation:starBreath var(--idle-dur,3s) ease-in-out var(--idle-delay,0s) infinite;
+  }
+
+  :root[data-kid="hutan"] .grid.board-live .cell:not(.open){
+    animation:idleHutan var(--idle-dur,3.2s) ease-in-out var(--idle-delay,0s) infinite;
+  }
+  :root[data-kid="hutan"] .grid.board-live .cell.cell-enter:not(.open){
+    animation:
+      tileEnter 360ms cubic-bezier(.22,1,.36,1) var(--enter-delay,0ms) 1 both,
+      idleHutan var(--idle-dur,3.2s) ease-in-out calc(var(--enter-delay,0ms) + 360ms) infinite;
+  }
+
+  :root[data-kid="arcade"] .grid.board-live .cell:not(.open){
+    animation:idleArcade var(--idle-dur,2.8s) steps(1,end) var(--idle-delay,0s) infinite;
+  }
+  :root[data-kid="arcade"] .grid.board-live .cell.cell-enter:not(.open){
+    animation:
+      tileEnter 320ms steps(4,end) var(--enter-delay,0ms) 1 both,
+      idleArcade var(--idle-dur,2.8s) steps(1,end) calc(var(--enter-delay,0ms) + 320ms) infinite;
+  }
+  :root[data-kid="arcade"] .grid.board-live .cell:not(.open) .cell-mark{
+    animation:arcadeBlink calc(var(--idle-dur,2.8s) * 1.25) steps(1,end) var(--idle-delay,0s) infinite;
+  }
 
   /* Theme 1: Wooden Treasure Chest Tile */
   :root[data-kid="grandline"] .cell:not(.open){
@@ -994,6 +1093,16 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  :root[data-kid="grandline"] .cell:not(.open) .cell-mark::after{
+    content:"";
+    position:absolute;
+    inset:-2px;
+    background:linear-gradient(90deg,transparent 0%,rgba(255,253,245,0.85) 50%,transparent 100%);
+    opacity:0;
+    pointer-events:none;
   }
   :root[data-kid="grandline"] .cell.open{
     background:var(--surface);
@@ -1329,10 +1438,18 @@
     .ticker-viewport{white-space:normal}
     .winner-card,
     .reveal-anim,
-    .rank-row{
+    .rank-row,
+    .grid.board-live .cell:not(.open),
+    .grid.board-live .cell.cell-enter:not(.open),
+    .grid.board-live .cell:not(.open)::before,
+    .grid.board-live .cell:not(.open) .cell-mark,
+    .grid.board-live .cell:not(.open) .cell-mark::after{
       animation:none !important;
       opacity:1 !important;
       transform:none !important;
+    }
+    :root[data-kid="grandline"] .grid.board-live .cell:not(.open) .cell-mark::after{
+      opacity:0 !important;
     }
     .spark,
     .confetti{display:none !important}
@@ -1657,7 +1774,22 @@ function spawnTileBurst(el, kind){
 
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 
-function newGame(){
+var boardLockTimer = null;
+
+function updateContentsBanner(){
+  document.getElementById('contents').innerHTML =
+    '<div class="item">💎 ×' + SET.diamonds + '<small>' + T('cDiamonds') + '</small></div>' +
+    '<div class="item">💰 ×' + SET.gold + '<small>' + T('cGold') + '</small></div>' +
+    '<div class="item">💣 ×' + SET.bombs + '<small>' + T('cBombs') + '</small></div>' +
+    '<div class="item">🕳️ ×' + emptyCount() + '<small>' + T('cEmpty') + '</small></div>';
+}
+
+function isGameScreenVisible(){
+  var sc = document.getElementById('screen-game');
+  return sc && sc.style.display !== 'none';
+}
+
+function newGame(withEntrance){
   board = [];
   for(var i=0;i<SET.diamonds;i++) board.push('diamond');
   for(var i=0;i<SET.gold;i++) board.push('gold');
@@ -1667,15 +1799,48 @@ function newGame(){
   opened = new Array(boxCount()).fill(false);
   scores = []; for(var i=0;i<players;i++) scores.push(0);
   turn = 0; found = 0; over = false; picks = 0;
-  document.getElementById('contents').innerHTML =
-    '<div class="item">💎 ×' + SET.diamonds + '<small>' + T('cDiamonds') + '</small></div>' +
-    '<div class="item">💰 ×' + SET.gold + '<small>' + T('cGold') + '</small></div>' +
-    '<div class="item">💣 ×' + SET.bombs + '<small>' + T('cBombs') + '</small></div>' +
-    '<div class="item">🕳️ ×' + emptyCount() + '<small>' + T('cEmpty') + '</small></div>';
-  render();
+  updateContentsBanner();
+  var g = document.getElementById('grid');
+  g.innerHTML = '';
+  clearTimeout(boardLockTimer);
+  g.classList.remove('board-lock');
+  var runEnter = !!withEntrance && isGameScreenVisible() && !prefersReducedMotion();
+  render(runEnter);
+  if(runEnter){
+    g.classList.add('board-lock');
+    boardLockTimer = setTimeout(function(){
+      g.classList.remove('board-lock');
+    }, 820);
+  }
 }
 
-function render(){
+function syncCellState(b, kind, idx){
+  var isOpen = !!opened[idx];
+  var isBoom = isOpen && kind === 'bomb';
+  var wasOpen = b.classList.contains('open');
+  if(isOpen){
+    if(!wasOpen){
+      b.className = 'cell open' + (isBoom ? ' boom' : '');
+      b.disabled = true;
+      b.textContent = kind==='diamond' ? '💎' : kind==='gold' ? '💰' : kind==='bomb' ? '💣' : '🕳️';
+    }
+    b.setAttribute('aria-label', 'Box ' + (idx + 1) + ': ' + kind);
+  } else {
+    if(wasOpen || !b.querySelector('.cell-mark')){
+      b.classList.remove('open', 'boom');
+      b.disabled = false;
+      b.textContent = '';
+      var mark = document.createElement('span');
+      mark.className = 'cell-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '?';
+      b.appendChild(mark);
+    }
+    b.setAttribute('aria-label', 'Box ' + (idx + 1));
+  }
+}
+
+function render(runEnter){
   var rankedNow = scores.map(function(s, i){ return {name: playerNames[i], score: s, turn: i === turn && !over}; })
                         .sort(function(a, b){ return b.score - a.score; });
   var medalsNow = ['🥇','🥈','🥉'];
@@ -1700,23 +1865,35 @@ function render(){
   }
   var g = document.getElementById('grid');
   g.style.gridTemplateColumns = 'repeat(5,minmax(0,1fr))';
+  g.classList.toggle('board-live', !over && isGameScreenVisible());
+
+  var existing = g.children;
+  if(existing.length === board.length && !runEnter){
+    for(var i=0;i<board.length;i++){
+      syncCellState(existing[i], board[i], i);
+    }
+    return;
+  }
+
   g.innerHTML = '';
+  var cols = 5;
+  var rows = Math.max(1, Math.ceil(board.length / cols));
+  var maxDiag = Math.max(1, (rows - 1) + (cols - 1));
   board.forEach(function(kind, idx){
+    var row = Math.floor(idx / cols);
+    var col = idx % cols;
+    var dur = 2.6 + ((idx * 37 + row * 19 + col * 11) % 10) * 0.1;
+    var phaseFrac = (row * 0.53 + col * 0.37 + (idx % 3) * 0.29) % 1;
+    var idleDelay = -(phaseFrac * dur);
+    var enterDelay = Math.round(((row + col) / maxDiag) * 420);
+
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'cell' + (opened[idx] ? ' open' : '') + (opened[idx] && kind==='bomb' ? ' boom' : '');
-    if(opened[idx]){
-      b.disabled = true;
-      b.textContent = kind==='diamond' ? '💎' : kind==='gold' ? '💰' : kind==='bomb' ? '💣' : '🕳️';
-      b.setAttribute('aria-label', 'Box ' + (idx + 1) + ': ' + kind);
-    } else {
-      var mark = document.createElement('span');
-      mark.className = 'cell-mark';
-      mark.setAttribute('aria-hidden', 'true');
-      mark.textContent = '?';
-      b.appendChild(mark);
-      b.setAttribute('aria-label', 'Box ' + (idx + 1));
-    }
+    b.className = 'cell' + (runEnter ? ' cell-enter' : '');
+    b.style.setProperty('--idle-dur', dur.toFixed(2) + 's');
+    b.style.setProperty('--idle-delay', idleDelay.toFixed(2) + 's');
+    b.style.setProperty('--enter-delay', enterDelay + 'ms');
+    syncCellState(b, kind, idx);
     b.addEventListener('click', function(){ pick(idx, b); });
     g.appendChild(b);
   });
@@ -1838,11 +2015,16 @@ function hideWinner(){ document.getElementById('winner').classList.remove('on');
 function showScreen(game){
   document.getElementById('screen-menu').style.display = game ? 'none' : 'block';
   document.getElementById('screen-game').style.display = game ? 'block' : 'none';
+  if(!game){
+    var g = document.getElementById('grid');
+    if(g){ g.classList.remove('board-live', 'board-lock'); }
+    clearTimeout(boardLockTimer);
+  }
   window.scrollTo(0, 0);
 }
 document.getElementById('btn-start').addEventListener('click', function(){
   showScreen(true);
-  newGame();
+  newGame(true);
 });
 document.getElementById('btn-menu').addEventListener('click', function(){ showScreen(false); });
 document.getElementById('btn-again').addEventListener('click', function(){
@@ -1868,13 +2050,13 @@ function showNewOrder(){
 }
 document.getElementById('btn-lets-play').addEventListener('click', function(){
   document.getElementById('reveal-order').style.display = 'none';
-  newGame();
+  newGame(true);
 });
 document.getElementById('btn-winner-menu').addEventListener('click', function(){
   hideWinner();
   showScreen(false);
 });
-document.getElementById('btn-new').addEventListener('click', newGame);
+document.getElementById('btn-new').addEventListener('click', function(){ newGame(true); });
 
 /* Keyboard Escape support for dialogs (R-32) */
 document.addEventListener('keydown', function(ev){
@@ -1973,6 +2155,11 @@ try{
 }catch(e){}
 var themeSwitchTimer = null;
 function applyTheme(animate){
+  if(animate){
+    document.querySelectorAll('#grid .cell.cell-enter').forEach(function(el){
+      el.classList.remove('cell-enter');
+    });
+  }
   if(animate && !prefersReducedMotion()){
     document.documentElement.classList.add('theme-switching');
     clearTimeout(themeSwitchTimer);
@@ -2080,7 +2267,12 @@ function applyLang(){
   document.getElementById('btn-lang').textContent = LANG === 'ur' ? 'English' : 'اردو';
   try{ localStorage.setItem('harta-karun-bahasa', LANG); }catch(e){}
   renderSettings();
-  newGame();
+  if(board.length === boxCount()){
+    updateContentsBanner();
+    render(false);
+  } else {
+    newGame(false);
+  }
 }
 document.getElementById('btn-lang').addEventListener('click', function(){
   LANG = LANG === 'ur' ? 'en' : 'ur';
