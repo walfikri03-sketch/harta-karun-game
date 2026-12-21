@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en" data-kid="grandline">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Hunt Game</title>
+<style>
+  /* ===== Base Tokens (Default: One Piece: Grand Line) ===== */
+  :root{
+    --bg:#F5E6C4;
+    --surface:#FFF8E7;
+    --surface2:#EAD4A2;
+    --ink:#2C1A0E;
+    --muted:#5E3E22;
+    --line:#9C7A47;
+    --primary:#E0A11B;
+    --on-primary:#2C1A0E;
+    --accent:#0E636B;
+    --on-accent:#FFFDF5;
+    --danger:#A6261E;
+    --tile-bg:#B8732A;
+    --tile-ink:#FFF8E7;
+    --focus-ring:#0E636B;
+    --ticker-bg:#2C1A0E;
+    --ticker-ink:#FFF8E7;
+    --font-display:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
+    --font-body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --font-num:"Palatino Linotype","Book Antiqua",Georgia,serif;
+    --radius-card:4px;
+    --radius-row:3px;
+    --radius-btn:6px;
+    --radius-tile:6px;
+    --radius-badge:999px;
+    --shadow-card:0 3px 0 #8F6D3B, 0 8px 18px rgba(44,26,14,0.14);
+    --shadow-btn:0 4px 0 #2C1A0E;
+    --border-w:2px;
+  }
+
+  /* ===== Theme 2: Galaxy: Luar Angkasa ===== */
+  :root[data-kid="galaxy"]{
+    --bg:#081022;
+    --surface:#0F1B36;
+    --surface2:#16274D;
+    --ink:#EEF4FF;
+    --muted:#A5C0E5;
+    --line:#2B4F82;
+    --primary:#F4C430;
+    --on-primary:#081022;
+    --accent:#38D9F5;
+    --on-accent:#081022;
+    --danger:#8F1D47;
+    --tile-bg:#2E266B;
+    --tile-ink:#F4C430;
+    --focus-ring:#38D9F5;
+    --ticker-bg:#0B152C;
+    --ticker-ink:#EEF4FF;
+    --font-display:"Avenir Next","SF Pro Display","Segoe UI",system-ui,sans-serif;
+    --font-body:"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-num:"Avenir Next","Segoe UI",system-ui,sans-serif;
+    --radius-card:18px;
+    --radius-row:12px;
+    --radius-btn:12px;
+    --radius-tile:50%;
+    --radius-badge:999px;
+    --shadow-card:0 10px 26px rgba(2,6,18,0.55), inset 0 1px 0 rgba(56,217,245,0.22);
+    --shadow-btn:0 4px 0 #9E790F;
+    --border-w:1.5px;
+  }
+
+  /* ===== Theme 3: Hutan Petualangan ===== */
+  :root[data-kid="hutan"]{
+    --bg:#EFF2DF;
+    --surface:#FCFBF2;
+    --surface2:#E2E9CC;
+    --ink:#1A2E1D;
+    --muted:#3B583D;
+    --line:#6F8E59;
+    --primary:#F28C18;
+    --on-primary:#1A2E1D;
+    --accent:#1E4D36;
+    --on-accent:#FCFBF2;
+    --danger:#9A2B18;
+    --tile-bg:#2A6144;
+    --tile-ink:#FCFBF2;
+    --focus-ring:#1E4D36;
+    --ticker-bg:#1E4D36;
+    --ticker-ink:#FCFBF2;
+    --font-display:"Avenir Next Rounded","Trebuchet MS",ui-rounded,system-ui,sans-serif;
+    --font-body:"Trebuchet MS",system-ui,-apple-system,sans-serif;
+    --font-num:"Trebuchet MS",system-ui,sans-serif;
+    --radius-card:18px 8px 18px 8px;
+    --radius-row:14px 6px 14px 6px;
+    --radius-btn:14px 10px 14px 10px;
+    --radius-tile:16px 10px 18px 12px;
+    --radius-badge:50% 50% 50% 4px;
+    --shadow-card:0 4px 0 #B8C49E;
+    --shadow-btn:0 4px 0 #1A2E1D;
+    --border-w:2.5px;
+  }
+
+  /* ===== Theme 4: Retro Arcade (zero serif) ===== */
+  :root[data-kid="arcade"]{
+    --bg:#121218;
+    --surface:#1B1B26;
+    --surface2:#242436;
+    --ink:#F4F6FF;
+    --muted:#B8C0D9;
+    --line:#22E6FF;
+    --primary:#FFE047;
+    --on-primary:#121218;
+    --accent:#FF4DA6;
+    --on-accent:#121218;
+    --danger:#7A0E3F;
+    --tile-bg:#252538;
+    --tile-ink:#22E6FF;
+    --focus-ring:#FFE047;
+    --ticker-bg:#0B0B12;
+    --ticker-ink:#22E6FF;
+    --font-display:"Helvetica Neue","Segoe UI",Arial,sans-serif;
+    --font-body:"Helvetica Neue","Segoe UI",Arial,sans-serif;
+    --font-num:"SF Mono",Menlo,Consolas,"Courier New",monospace;
+    --radius-card:0px;
+    --radius-row:0px;
+    --radius-btn:0px;
+    --radius-tile:0px;
+    --radius-badge:0px;
+    --shadow-card:4px 4px 0 #09090E;
+    --shadow-btn:0 4px 0 #9E8300;
+    --border-w:3px;
+  }
+
+  /* ===== Reset, Browser Surfaces & Accessibility ===== */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  ::selection{background:var(--accent);color:var(--on-accent)}
+  html{background:var(--bg);color:var(--ink)}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    position:relative;
+    overflow-x:clip;
+    line-height:1.35;
+  }
+  html[lang="ur"] body,
+  html[lang="ur"] h1,
+  html[lang="ur"] h2,
+  html[lang="ur"] button{
+    font-family:Tahoma,"Geeza Pro","Noto Naskh Arabic",system-ui,sans-serif;
+  }
+  html[data-kid="arcade"][lang="ur"] body,
+  html[data-kid="arcade"][lang="ur"] h1,
+  html[data-kid="arcade"][lang="ur"] h2,
+  html[data-kid="arcade"][lang="ur"] button{
+    font-family:Tahoma,"Geeza Pro","Noto Sans Arabic","Helvetica Neue",Arial,sans-serif;
+  }
+
+  /* Smooth fast theme switch only when user clicks theme button */
+  html.theme-switching body,
+  html.theme-switching .group-name,
+  html.theme-switching .santri,
+  html.theme-switching .settings,
+  html.theme-switching .santri li,
+  html.theme-switching .btn,
+  html.theme-switching .theme-btn,
+  html.theme-switching .cell,
+  html.theme-switching .contents .item,
+  html.theme-switching .ticker{
+    transition:background-color .18s ease,color .18s ease,border-color .18s ease,border-radius .18s ease,box-shadow .18s ease;
+  }
+
+  button,label,input[type="checkbox"]{cursor:pointer;touch-action:manipulation}
+  button:disabled{cursor:default}
+  button:focus-visible,
+  input:focus-visible{
+    outline:3px solid var(--focus-ring);
+    outline-offset:2px;
+  }
+
+  /* ===== Theme-Specific Atmospheric Layers (Zero Network, Pointer-None) ===== */
+  .theme-backdrop{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+  .bg-layer{display:none;position:absolute;inset:0;width:100%;height:100%}
+  :root[data-kid="grandline"] .bg-grandline{display:block}
+  :root[data-kid="galaxy"] .bg-galaxy{display:block}
+  :root[data-kid="hutan"] .bg-hutan{display:block}
+  :root[data-kid="arcade"] .bg-arcade{display:block}
+
+  /* Grand Line parchment grain + route layer */
+  .bg-grandline{
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,248,231,0.55) 0%, transparent 45%),
+      radial-gradient(circle at 86% 85%, rgba(156,122,71,0.16) 0%, transparent 48%);
+  }
+  .bg-grandline svg{width:100%;height:100%;display:block}
+
+  /* Galaxy starfield + orbital rings */
+  .bg-galaxy svg{width:100%;height:100%;display:block}
+
+  /* Hutan overhead canopy arch (positioned at top of page) */
+  .hutan-canopy{
+    display:none;
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:92px;
+    pointer-events:none;
+    z-index:1;
+    overflow:hidden;
+  }
+  :root[data-kid="hutan"] .hutan-canopy{display:block}
+  .hutan-canopy svg{width:100%;height:92px;display:block}
+
+  /* Retro Arcade ultra-thin CRT scanlines (3% opacity) */
+  .bg-arcade{
+    background:repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  }
+
+  /* ===== Main Layout Shell ===== */
+  .wrap{
+    position:relative;
+    z-index:2;
+    max-width:480px;
+    margin:0 auto;
+    padding:16px 14px 36px;
+  }
+  :root[data-kid="hutan"] .wrap{padding-top:26px}
+
+  @media (min-width:720px){
+    .wrap{max-width:680px;padding:24px 24px 44px}
+    :root[data-kid="hutan"] .wrap{padding-top:34px}
+  }
+
+  /* ===== Top Control Bar (Language & Theme) ===== */
+  .theme-row{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+    flex-wrap:nowrap;
+  }
+  .theme-btn{
+    min-height:44px;
+    padding:8px 14px;
+    border-radius:var(--radius-btn);
+    border:var(--border-w) solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:14px;
+    font-weight:800;
+    white-space:nowrap;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    flex-shrink:0;
+    transition:transform .12s ease,background-color .15s ease,border-color .15s ease;
+  }
+  .theme-btn:hover{border-color:var(--ink);background:var(--surface2)}
+  .theme-btn:active{transform:translateY(2px)}
+
+  :root[data-kid="grandline"] .theme-btn{
+    border:2px solid var(--ink);
+    box-shadow:0 3px 0 var(--ink);
+  }
+  :root[data-kid="grandline"] .theme-btn:active{box-shadow:0 1px 0 var(--ink)}
+
+  :root[data-kid="galaxy"] .theme-btn{
+    border-radius:999px;
+    border:1.5px solid var(--accent);
+    background:var(--surface);
+    color:var(--ink);
+  }
+  :root[data-kid="galaxy"] .theme-btn:hover{background:var(--surface2)}
+
+  :root[data-kid="hutan"] .theme-btn{
+    border:2.5px solid var(--accent);
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:0 3px 0 var(--accent);
+  }
+
+  :root[data-kid="arcade"] .theme-btn{
+    border:3px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:3px 3px 0 #09090E;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    font-size:13px;
+  }
+  :root[data-kid="arcade"] .theme-btn:hover{background:var(--surface2);border-color:var(--primary)}
+
+  /* ===== Header Title & Subtitle ===== */
+  h1{
+    text-align:center;
+    font-family:var(--font-display);
+    font-size:clamp(28px,7.6vw,38px);
+    margin:6px 0 4px;
+    font-weight:900;
+    letter-spacing:.4px;
+    line-height:1.15;
+    position:relative;
+    overflow:hidden;
+  }
+  /* One-shot subtle title sheen on load & theme change (not an endless loop) */
+  h1.sheen-run::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.42) 50%, transparent 75%);
+    transform:translateX(-120%);
+    animation:titleSheen .85s cubic-bezier(.22,1,.36,1) 1 forwards;
+    pointer-events:none;
+  }
+  :root[data-kid="galaxy"] h1.sheen-run::after,
+  :root[data-kid="arcade"] h1.sheen-run::after{
+    background:linear-gradient(110deg, transparent 25%, rgba(56,217,245,0.28) 50%, transparent 75%);
+  }
+  @keyframes titleSheen{
+    from{transform:translateX(-120%)}
+    to{transform:translateX(120%)}
+  }
+
+  .subtitle{
+    text-align:center;
+    color:var(--muted);
+    font-weight:700;
+    margin:0 0 16px;
+    font-size:15px;
+    line-height:1.35;
+  }
+
+  /* ===== Group Banner: 4 Distinct Structural Identities ===== */
+  .group-name{
+    margin:2px 0 20px;
+    padding:14px 14px 16px;
+    text-align:center;
+    position:relative;
+    background:var(--surface);
+    border:var(--border-w) solid var(--ink);
+    border-radius:var(--radius-card);
+    box-shadow:var(--shadow-card);
+  }
+  .group-ornament{display:none;margin:0 auto 6px}
+  .group-name .gn-small{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:4px;
+    text-indent:4px;
+    color:var(--muted);
+    line-height:1.2;
+  }
+  .group-name .gn-big{
+    font-family:var(--font-display);
+    font-size:clamp(28px,8.2vw,42px);
+    font-weight:900;
+    letter-spacing:1.5px;
+    line-height:1.15;
+    margin-top:2px;
+  }
+
+  /* Theme 1: Grand Line WANTED Poster Frame */
+  :root[data-kid="grandline"] .group-name{
+    background:var(--surface);
+    border:3px solid var(--ink);
+    outline:2px solid var(--ink);
+    outline-offset:-8px;
+    padding:18px 16px 18px;
+    box-shadow:0 4px 0 #7C5B2D, 0 10px 22px rgba(44,26,14,0.16);
+  }
+  :root[data-kid="grandline"] .group-name::before,
+  :root[data-kid="grandline"] .group-name::after{
+    content:"";
+    position:absolute;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--primary);
+    border:2px solid var(--ink);
+    top:12px;
+  }
+  :root[data-kid="grandline"] .group-name::before{inset-inline-start:14px}
+  :root[data-kid="grandline"] .group-name::after{inset-inline-end:14px}
+  :root[data-kid="grandline"] .orn-grandline{display:flex;align-items:center;justify-content:center;gap:10px}
+  :root[data-kid="grandline"] .group-name .gn-small{
+    color:var(--danger);
+    letter-spacing:5px;
+    text-indent:5px;
+    border-bottom:1.5px dashed var(--line);
+    display:inline-block;
+    padding:0 12px 4px;
+    margin-bottom:4px;
+  }
+  :root[data-kid="grandline"] .group-name .gn-big{
+    color:var(--ink);
+    text-decoration:underline;
+    text-decoration-style:double;
+    text-decoration-color:var(--primary);
+    text-underline-offset:5px;
+  }
+
+  /* Theme 2: Galaxy Spacecraft Callsign Instrument (Glow Slot #1 of max 2) */
+  :root[data-kid="galaxy"] .group-name{
+    background:var(--surface);
+    border:1.5px solid var(--accent);
+    border-radius:20px;
+    padding:16px 16px 18px;
+    box-shadow:0 0 0 1px rgba(56,217,245,0.2), 0 0 22px rgba(56,217,245,0.18), 0 12px 26px rgba(2,6,18,0.55);
+  }
+  :root[data-kid="galaxy"] .orn-galaxy{display:flex;align-items:center;justify-content:center}
+  :root[data-kid="galaxy"] .group-name .gn-small{color:var(--accent);letter-spacing:4px}
+  :root[data-kid="galaxy"] .group-name .gn-big{color:var(--primary);letter-spacing:2px}
+
+  /* Theme 3: Hutan Carved Wooden Signboard */
+  :root[data-kid="hutan"] .group-name{
+    background:repeating-linear-gradient(
+      0deg,
+      #5C3A21 0px,
+      #5C3A21 12px,
+      #52331C 12px,
+      #52331C 24px
+    );
+    border:3.5px solid #2F1C0E;
+    border-radius:14px 10px 14px 10px;
+    box-shadow:0 5px 0 #2F1C0E, inset 0 2px 0 rgba(255,248,231,0.18);
+    padding:16px 16px 18px;
+  }
+  :root[data-kid="hutan"] .group-name::before,
+  :root[data-kid="hutan"] .group-name::after{
+    content:"";
+    position:absolute;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:#D9A75E;
+    border:2px solid #2F1C0E;
+    top:50%;
+    transform:translateY(-50%);
+  }
+  :root[data-kid="hutan"] .group-name::before{inset-inline-start:12px}
+  :root[data-kid="hutan"] .group-name::after{inset-inline-end:12px}
+  :root[data-kid="hutan"] .orn-hutan{display:flex;align-items:center;justify-content:center;gap:8px}
+  :root[data-kid="hutan"] .group-name .gn-small{color:#F4D9A6;letter-spacing:4px}
+  :root[data-kid="hutan"] .group-name .gn-big{color:#FFF8E7}
+
+  /* Theme 4: Retro Arcade Cabinet Marquee (Glow Slot #1 of max 2) */
+  :root[data-kid="arcade"] .group-name{
+    background:var(--surface);
+    border:3px solid var(--line);
+    border-radius:0;
+    box-shadow:5px 5px 0 var(--accent);
+    padding:16px 14px 16px;
+  }
+  :root[data-kid="arcade"] .orn-arcade{display:flex;align-items:center;justify-content:center;gap:8px}
+  :root[data-kid="arcade"] .group-name .gn-small{
+    color:var(--line);
+    font-family:var(--font-num);
+    letter-spacing:4px;
+  }
+  :root[data-kid="arcade"] .group-name .gn-big{
+    color:var(--primary);
+    letter-spacing:2px;
+    text-shadow:0 0 12px rgba(255,224,71,0.48);
+  }
+
+  /* ===== Student List Card ===== */
+  .santri{
+    margin-top:20px;
+    background:var(--surface);
+    border:var(--border-w) solid var(--line);
+    border-radius:var(--radius-card);
+    padding:14px 12px;
+    box-shadow:var(--shadow-card);
+  }
+  .santri h2{
+    text-align:center;
+    font-family:var(--font-display);
+    margin:0 0 6px;
+    font-size:clamp(16px,4.5vw,19px);
+    font-weight:900;
+    line-height:1.25;
+  }
+  .santri .hint{
+    text-align:center;
+    color:var(--muted);
+    font-weight:700;
+    font-size:13px;
+    margin:0 0 12px;
+  }
+  .santri ol{
+    margin:0;
+    padding:0;
+    list-style:none;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+  .santri li{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:13.5px;
+    font-weight:800;
+    padding:6px 8px;
+    background:var(--surface2);
+    border-radius:var(--radius-row);
+    border:1.5px solid transparent;
+    min-height:56px;
+    transition:border-color .15s ease,background-color .15s ease;
+  }
+  .santri li:hover{border-color:var(--line)}
+  .santri li label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:1;
+    min-width:0;
+    min-height:44px;
+    padding:2px 0;
+  }
+  .santri li input[type="checkbox"]{
+    width:22px;
+    height:22px;
+    accent-color:var(--accent);
+    flex:none;
+    margin:0;
+  }
+  .santri li .nm{
+    flex:1;
+    min-width:0;
+    overflow-wrap:break-word;
+    word-break:normal;
+    line-height:1.22;
+  }
+  .santri li.off{
+    opacity:.58;
+    border-style:dashed;
+    border-color:var(--line);
+  }
+  .santri li.off .nm{text-decoration:line-through}
+
+  /* Order Badge */
+  .ord-badge{
+    background:var(--accent);
+    color:var(--on-accent);
+    min-width:28px;
+    height:28px;
+    border-radius:var(--radius-badge);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-weight:900;
+    font-size:13px;
+    flex:none;
+    position:relative;
+  }
+  .ord-badge.on{display:flex}
+
+  /* Theme-specific student row & badge geometry */
+  :root[data-kid="grandline"] .santri{
+    border:2.5px solid var(--ink);
+  }
+  :root[data-kid="grandline"] .santri li{
+    border:1.5px dashed var(--line);
+  }
+  :root[data-kid="grandline"] .ord-badge{
+    border:2px solid var(--ink);
+  }
+
+  :root[data-kid="galaxy"] .santri{
+    border:1.5px solid var(--line);
+  }
+  :root[data-kid="galaxy"] .santri li{
+    border:1px solid rgba(56,217,245,0.22);
+  }
+  /* Ringed planet order badge */
+  :root[data-kid="galaxy"] .ord-badge{
+    background:var(--accent);
+    color:var(--on-accent);
+    margin-inline:3px;
+  }
+  :root[data-kid="galaxy"] .ord-badge::after{
+    content:"";
+    position:absolute;
+    width:38px;
+    height:11px;
+    border:1.5px solid var(--primary);
+    border-radius:50%;
+    transform:rotate(-22deg);
+    pointer-events:none;
+  }
+
+  :root[data-kid="hutan"] .santri{
+    border:2.5px solid var(--line);
+  }
+  :root[data-kid="hutan"] .santri li{
+    border:2px solid var(--line);
+    box-shadow:0 2px 0 rgba(30,77,54,0.18);
+  }
+  :root[data-kid="hutan"] .ord-badge{
+    border:2px solid var(--ink);
+  }
+
+  :root[data-kid="arcade"] .santri{
+    border:3px solid var(--line);
+  }
+  :root[data-kid="arcade"] .santri li{
+    border:2px solid #3A3A58;
+  }
+  :root[data-kid="arcade"] .ord-badge{
+    background:var(--primary);
+    color:var(--on-primary);
+    border:2px solid #09090E;
+  }
+
+  /* Move Up / Down Buttons (Minimum 44x44px tap target per R-03) */
+  .ord-btn{
+    width:44px;
+    height:44px;
+    border-radius:var(--radius-btn);
+    border:var(--border-w) solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    font-size:15px;
+    font-weight:900;
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    transition:transform .1s ease,background-color .15s ease,border-color .15s ease;
+  }
+  .ord-btn:hover{border-color:var(--ink);background:var(--bg)}
+  .ord-btn:active{transform:scale(.94)}
+  :root[data-kid="arcade"] .ord-btn{
+    border:2px solid var(--line);
+    box-shadow:2px 2px 0 #09090E;
+  }
+
+  /* ===== Settings Card ===== */
+  .settings{
+    margin-top:22px;
+    background:var(--surface);
+    border:var(--border-w) solid var(--line);
+    border-radius:var(--radius-card);
+    padding:16px 14px;
+    box-shadow:var(--shadow-card);
+  }
+  :root[data-kid="grandline"] .settings{border:2.5px solid var(--ink)}
+  :root[data-kid="arcade"] .settings{border:3px solid var(--accent)}
+
+  .settings h2{
+    text-align:center;
+    font-family:var(--font-display);
+    margin:0 0 6px;
+    font-size:19px;
+    font-weight:900;
+  }
+  .settings .hint{
+    text-align:center;
+    color:var(--muted);
+    font-weight:700;
+    font-size:13px;
+    margin:0 0 14px;
+    line-height:1.4;
+  }
+  .set-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 0;
+    border-top:1px solid rgba(128,128,128,0.18);
+  }
+  .set-row:first-of-type{border-top:none}
+  .set-row .lbl{
+    flex:1;
+    min-width:0;
+    font-weight:800;
+    font-size:14.5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .set-row button{
+    width:44px;
+    height:44px;
+    border-radius:var(--radius-btn);
+    border:var(--border-w) solid var(--line);
+    background:var(--surface2);
+    color:var(--ink);
+    font-size:21px;
+    font-weight:900;
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    transition:transform .1s ease,border-color .15s ease,background-color .15s ease;
+  }
+  .set-row button:hover{border-color:var(--ink);background:var(--bg)}
+  .set-row button:active{transform:scale(.94)}
+  .set-row .num{
+    min-width:44px;
+    text-align:center;
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-size:21px;
+    font-weight:900;
+    flex:none;
+  }
+  :root[data-kid="arcade"] .set-row .num{
+    color:var(--primary);
+    background:#0E0E16;
+    border:2px solid #353552;
+    padding:4px 6px;
+    min-width:52px;
+  }
+  :root[data-kid="arcade"] .set-row button{
+    border:2px solid var(--line);
+    box-shadow:2px 2px 0 #09090E;
+  }
+
+  /* ===== Primary & Secondary Action Buttons ===== */
+  .btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:52px;
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:var(--radius-btn);
+    border:var(--border-w) solid var(--ink);
+    background:var(--primary);
+    color:var(--on-primary);
+    font-family:var(--font-display);
+    font-size:18px;
+    font-weight:900;
+    box-shadow:var(--shadow-btn);
+    white-space:nowrap;
+    transition:transform .1s ease,box-shadow .1s ease,filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.04)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .btn.secondary{
+    background:var(--surface2);
+    color:var(--ink);
+    border-color:var(--line);
+    box-shadow:0 3px 0 var(--line);
+  }
+  .btn.secondary:hover{border-color:var(--ink)}
+
+  :root[data-kid="galaxy"] .btn{
+    border:2px solid #FFF2B2;
+    box-shadow:0 4px 0 #9E790F;
+  }
+  :root[data-kid="galaxy"] .btn.secondary{
+    background:var(--surface2);
+    color:var(--ink);
+    border:1.5px solid var(--accent);
+    box-shadow:0 3px 0 #0B152C;
+  }
+
+  /* Retro Arcade Primary CTA (Glow Slot #2 of max 2) */
+  :root[data-kid="arcade"] .btn{
+    border:3px solid #FFF5A5;
+    box-shadow:0 4px 0 #9E8300, 0 0 14px rgba(255,224,71,0.34);
+    text-transform:uppercase;
+    letter-spacing:.8px;
+  }
+  :root[data-kid="arcade"] .btn.secondary{
+    background:var(--surface2);
+    color:var(--ink);
+    border:3px solid var(--accent);
+    box-shadow:0 4px 0 #09090E;
+  }
+
+  /* ===== Game Screen: Item Contents Summary ===== */
+  .contents{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:14px;
+  }
+  @media (min-width:520px){
+    .contents{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  .contents .item{
+    background:var(--surface);
+    border:var(--border-w) solid var(--line);
+    border-radius:var(--radius-row);
+    padding:9px 8px;
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-weight:900;
+    font-size:17px;
+    text-align:center;
+    box-shadow:var(--shadow-card);
+    white-space:nowrap;
+  }
+  .contents .item small{
+    display:block;
+    text-align:center;
+    color:var(--muted);
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.4px;
+    text-transform:uppercase;
+    margin-top:2px;
+    white-space:nowrap;
+  }
+  :root[data-kid="grandline"] .contents .item{
+    border:2.5px solid var(--ink);
+    box-shadow:3px 3px 0 var(--primary);
+  }
+  :root[data-kid="galaxy"] .contents .item{
+    border:1.5px solid var(--line);
+  }
+  :root[data-kid="hutan"] .contents .item{
+    border:2.5px solid var(--accent);
+    box-shadow:0 3px 0 #B8C49E;
+  }
+  :root[data-kid="arcade"] .contents .item{
+    border:3px solid var(--line);
+    color:var(--primary);
+    box-shadow:3px 3px 0 #09090E;
+  }
+
+  /* ===== Live Marquee Ticker (with Pause Control for R-39) ===== */
+  .ticker{
+    background:var(--ticker-bg);
+    color:var(--ticker-ink);
+    border-radius:var(--radius-row);
+    border:var(--border-w) solid var(--ink);
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+    min-height:46px;
+    position:relative;
+  }
+  :root[data-kid="galaxy"] .ticker{border-color:var(--accent)}
+  :root[data-kid="hutan"] .ticker{border-color:#133524}
+  :root[data-kid="arcade"] .ticker{border:3px solid var(--accent)}
+
+  .ticker-viewport{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    white-space:nowrap;
+    padding:10px 0;
+    direction:ltr;
+    unicode-bidi:isolate;
+  }
+  .ticker-track{
+    display:inline-block;
+    white-space:nowrap;
+    padding-inline-start:10px;
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-weight:800;
+    font-size:15px;
+    unicode-bidi:plaintext;
+    animation:tick 22s linear infinite;
+  }
+  .ticker.paused .ticker-track{animation-play-state:paused}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  .ticker-toggle{
+    flex:none;
+    width:44px;
+    height:44px;
+    border:none;
+    border-inline-start:1.5px solid rgba(255,255,255,0.22);
+    background:transparent;
+    color:var(--ticker-ink);
+    font-size:14px;
+    font-weight:900;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .ticker-toggle:hover{background:rgba(255,255,255,0.12)}
+
+  /* ===== Turn Status Banner ===== */
+  .status{
+    text-align:center;
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:clamp(13.5px,3.7vw,16.5px);
+    min-height:28px;
+    margin:4px 0 12px;
+    padding:8px 10px;
+    border-radius:var(--radius-row);
+    color:var(--accent);
+    background:var(--surface);
+    border:var(--border-w) solid var(--accent);
+    line-height:1.3;
+  }
+  :root[data-kid="grandline"] .status{
+    border:2px dashed var(--accent);
+    background:var(--surface);
+    color:var(--accent);
+  }
+  :root[data-kid="galaxy"] .status{
+    color:var(--accent);
+    border:1.5px solid var(--accent);
+    background:var(--surface);
+  }
+  :root[data-kid="hutan"] .status{
+    color:var(--accent);
+    border:2.5px solid var(--accent);
+    background:var(--surface);
+  }
+  :root[data-kid="arcade"] .status{
+    color:var(--line);
+    border:3px solid var(--line);
+    background:var(--surface);
+    font-family:var(--font-num);
+  }
+
+  /* ===== Treasure Grid & 4 Distinct Tile Constructions ===== */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:8px;
+  }
+  @media (min-width:720px){
+    .grid{gap:12px}
+  }
+  .cell{
+    aspect-ratio:1;
+    min-width:44px;
+    min-height:44px;
+    border:var(--border-w) solid var(--ink);
+    border-radius:var(--radius-tile);
+    background:var(--tile-bg);
+    color:var(--tile-ink);
+    font-size:clamp(24px,7.2vw,36px);
+    font-weight:900;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    user-select:none;
+    padding:0;
+    position:relative;
+    overflow:hidden;
+    transition:transform .12s ease,background-color .18s ease,border-color .18s ease,box-shadow .12s ease;
+  }
+  .cell:not(.open):hover{transform:translateY(-2px)}
+  .cell:not(.open):active{transform:scale(.93)}
+  .cell.open{background:var(--surface);color:var(--ink);cursor:default}
+  .cell.boom{background:var(--danger);color:#FFFFFF}
+
+  /* Theme 1: Wooden Treasure Chest Tile */
+  :root[data-kid="grandline"] .cell:not(.open){
+    background:
+      linear-gradient(90deg, rgba(44,26,14,0.55) 0 11%, transparent 11% 89%, rgba(44,26,14,0.55) 89% 100%),
+      repeating-linear-gradient(0deg, #C68335 0px, #C68335 9px, #A96822 9px, #A96822 18px);
+    border:2.5px solid #2C1A0E;
+    box-shadow:0 4px 0 #2C1A0E, inset 0 2px 0 rgba(255,248,231,0.32);
+  }
+  :root[data-kid="grandline"] .cell:not(.open) .cell-mark{
+    background:var(--primary);
+    color:#2C1A0E;
+    border:2px solid #2C1A0E;
+    border-radius:4px;
+    width:28px;
+    height:28px;
+    font-family:var(--font-display);
+    font-size:18px;
+    line-height:1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+  :root[data-kid="grandline"] .cell.open{
+    background:var(--surface);
+    border:2px solid var(--line);
+    box-shadow:inset 0 2px 4px rgba(44,26,14,0.12);
+  }
+  :root[data-kid="grandline"] .cell.boom{
+    background:var(--danger);
+    border:2.5px solid #2C1A0E;
+  }
+
+  /* Theme 2: Ringed Planet Tile */
+  :root[data-kid="galaxy"] .cell:not(.open){
+    border-radius:50%;
+    background:radial-gradient(circle at 34% 30%, #483D9E 0%, #2B2366 64%, #1B1646 100%);
+    border:2px solid var(--accent);
+    box-shadow:inset 0 -4px 8px rgba(4,8,20,0.6), 0 4px 10px rgba(2,6,18,0.5);
+  }
+  :root[data-kid="galaxy"] .cell:not(.open)::before{
+    content:"";
+    position:absolute;
+    width:78%;
+    height:24%;
+    border:1.5px solid rgba(244,196,48,0.55);
+    border-radius:50%;
+    transform:rotate(-24deg);
+    pointer-events:none;
+  }
+  :root[data-kid="galaxy"] .cell:not(.open) .cell-mark{
+    color:var(--primary);
+    font-family:var(--font-num);
+    font-size:22px;
+    font-weight:900;
+    position:relative;
+    z-index:1;
+  }
+  :root[data-kid="galaxy"] .cell.open{
+    border-radius:16px;
+    background:var(--surface);
+    border:1.5px solid var(--line);
+  }
+  :root[data-kid="galaxy"] .cell.boom{
+    border-radius:16px;
+    background:var(--danger);
+    border:2px solid #FF6B9A;
+  }
+
+  /* Theme 3: Mossy River-Stone Tile */
+  :root[data-kid="hutan"] .cell:not(.open){
+    background:linear-gradient(180deg, #6BA347 0 24%, #2A6144 24% 100%);
+    border:2.5px solid #1A2E1D;
+    border-radius:16px 10px 18px 12px;
+    box-shadow:0 4px 0 #1A2E1D;
+  }
+  :root[data-kid="hutan"] .cell:not(.open) .cell-mark{
+    color:#FCFBF2;
+    font-family:var(--font-display);
+    font-size:22px;
+    margin-top:4px;
+  }
+  :root[data-kid="hutan"] .cell.open{
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:12px;
+    box-shadow:inset 0 2px 4px rgba(26,46,29,0.12);
+  }
+  :root[data-kid="hutan"] .cell.boom{
+    background:var(--danger);
+    border:2.5px solid #1A2E1D;
+  }
+
+  /* Theme 4: 3D Pixel-Bevel Arcade Tile */
+  :root[data-kid="arcade"] .cell:not(.open){
+    border-radius:0;
+    background:var(--tile-bg);
+    border-top:3px solid #4E4E78;
+    border-left:3px solid #4E4E78;
+    border-right:3px solid #09090F;
+    border-bottom:3px solid #09090F;
+    box-shadow:inset 0 0 0 2px #1B1B26;
+  }
+  :root[data-kid="arcade"] .cell:not(.open):active{
+    border-top-color:#09090F;
+    border-left-color:#09090F;
+    border-right-color:#4E4E78;
+    border-bottom-color:#4E4E78;
+  }
+  :root[data-kid="arcade"] .cell:not(.open) .cell-mark{
+    color:var(--line);
+    font-family:var(--font-num);
+    font-size:22px;
+    font-weight:900;
+  }
+  :root[data-kid="arcade"] .cell.open{
+    border-radius:0;
+    background:#14141E;
+    border:2px solid #353552;
+  }
+  :root[data-kid="arcade"] .cell.boom{
+    border-radius:0;
+    background:var(--danger);
+    border:3px solid var(--accent);
+  }
+
+  /* Click Spark Burst Particles (Vanilla JS micro-effect) */
+  .spark{
+    position:fixed;
+    width:8px;
+    height:8px;
+    pointer-events:none;
+    z-index:90;
+    border-radius:50%;
+    will-change:transform,opacity;
+    animation:sparkFly .38s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  :root[data-kid="arcade"] .spark{border-radius:0;width:7px;height:7px}
+  @keyframes sparkFly{
+    from{transform:translate(0,0) scale(1);opacity:1}
+    to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}
+  }
+
+  /* ===== Legend ===== */
+  .legend{
+    display:flex;
+    justify-content:center;
+    gap:10px 14px;
+    flex-wrap:wrap;
+    margin:16px 0 4px;
+    color:var(--muted);
+    font-weight:800;
+    font-size:13.5px;
+  }
+  .legend span{white-space:nowrap}
+
+  /* ===== Overlays: Reveal, New Order, Winner & Podium ===== */
+  #reveal,
+  #reveal-order,
+  #winner{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(6,8,14,0.8);
+    z-index:70;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    overflow:hidden;
+  }
+  #winner{z-index:60}
+  #reveal.on,
+  #winner.on{display:flex}
+
+  .reveal-card,
+  .winner-card{
+    background:var(--bg);
+    color:var(--ink);
+    border:3px solid var(--ink);
+    border-radius:var(--radius-card);
+    padding:24px 18px 18px;
+    width:100%;
+    max-width:440px;
+    max-height:92vh;
+    overflow-y:auto;
+    text-align:center;
+    position:relative;
+    z-index:2;
+    box-shadow:var(--shadow-card);
+  }
+  :root[data-kid="galaxy"] .reveal-card,
+  :root[data-kid="galaxy"] .winner-card{border-color:var(--accent)}
+  :root[data-kid="hutan"] .reveal-card,
+  :root[data-kid="hutan"] .winner-card{border-color:var(--accent)}
+  :root[data-kid="arcade"] .reveal-card,
+  :root[data-kid="arcade"] .winner-card{border:3px solid var(--line);box-shadow:6px 6px 0 var(--accent)}
+
+  .winner-card{animation:pop .42s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes pop{from{transform:scale(.68);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .reveal-card{padding:34px 22px;max-width:400px}
+  .reveal-pos{
+    font-family:var(--font-num);
+    font-size:19px;
+    font-weight:900;
+    color:var(--accent);
+    letter-spacing:2px;
+  }
+  .reveal-name{
+    font-family:var(--font-display);
+    font-size:clamp(26px,7vw,34px);
+    font-weight:900;
+    line-height:1.2;
+    margin:10px 0 6px;
+    word-break:break-word;
+  }
+  .reveal-score{
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-size:28px;
+    font-weight:900;
+    color:var(--muted);
+  }
+  .reveal-anim{animation:revealPop .5s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes revealPop{from{transform:scale(.55) rotate(-2deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+
+  .winner-card h2{
+    font-family:var(--font-display);
+    margin:0 0 4px;
+    font-size:26px;
+    font-weight:900;
+  }
+  .winner-card .sub2{
+    color:var(--muted);
+    font-weight:800;
+    margin:0 0 12px;
+    font-size:15px;
+  }
+
+  .podium{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .pod{flex:1;max-width:124px;min-width:0}
+  .pod .medal{font-size:28px;line-height:1.1}
+  .pod .pname{
+    font-weight:900;
+    font-size:12.5px;
+    word-break:break-word;
+    min-height:30px;
+    line-height:1.2;
+    margin-top:2px;
+  }
+  .pod .pscore{
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-weight:900;
+    font-size:17px;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+  .pod .bar{
+    border:2.5px solid var(--ink);
+    border-radius:var(--radius-btn) var(--radius-btn) 0 0;
+    background:var(--surface2);
+    color:var(--ink);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:8px;
+    font-family:var(--font-num);
+    font-size:24px;
+    font-weight:900;
+    height:0;
+    transition:height .85s cubic-bezier(.2,1.2,.4,1);
+  }
+  .pod.first .bar{
+    background:var(--primary);
+    color:var(--on-primary);
+  }
+  :root[data-kid="galaxy"] .pod .bar{border-color:var(--accent)}
+  :root[data-kid="arcade"] .pod .bar{border:3px solid var(--line)}
+  :root[data-kid="arcade"] .pod.first .bar{border-color:#FFF5A5}
+
+  .rank-list{margin:12px 0 4px;text-align:start}
+  .rank-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 10px;
+    border-radius:var(--radius-row);
+    background:var(--surface2);
+    border:1.5px solid var(--line);
+    margin-bottom:5px;
+    font-weight:800;
+    font-size:14px;
+    opacity:0;
+    transform:translateY(8px);
+    animation:rankIn .36s ease forwards;
+  }
+  .rank-row .pos{
+    background:var(--accent);
+    color:var(--on-accent);
+    min-width:26px;
+    height:26px;
+    border-radius:var(--radius-badge);
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    flex:none;
+  }
+  .rank-row .rname{flex:1;min-width:0;word-break:break-word}
+  .rank-row .rscore{
+    font-family:var(--font-num);
+    font-variant-numeric:tabular-nums;
+    font-weight:900;
+    flex:none;
+  }
+  :root[data-kid="arcade"] .rank-row .pos{background:var(--primary);color:var(--on-primary)}
+  :root[data-kid="arcade"] .rank-row .rscore{color:var(--primary)}
+  @keyframes rankIn{to{opacity:1;transform:translateY(0)}}
+
+  .confetti{
+    position:absolute;
+    top:-14px;
+    width:10px;
+    height:15px;
+    z-index:1;
+    border-radius:2px;
+    animation:fall linear forwards;
+  }
+  :root[data-kid="arcade"] .confetti{border-radius:0;width:9px;height:9px}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* ===== Reduced Motion Compliance (R-39) ===== */
+  @media (prefers-reduced-motion:reduce){
+    html.theme-switching *,
+    .cell,
+    .btn,
+    .theme-btn,
+    .ord-btn,
+    .set-row button,
+    .pod .bar{
+      transition-duration:0.01ms !important;
+    }
+    h1.sheen-run::after{animation:none !important;display:none !important}
+    .ticker-track{animation:none !important;white-space:normal;display:block;padding-inline:10px;line-height:1.45}
+    .ticker-viewport{white-space:normal}
+    .winner-card,
+    .reveal-anim,
+    .rank-row{
+      animation:none !important;
+      opacity:1 !important;
+      transform:none !important;
+    }
+    .spark,
+    .confetti{display:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- Theme-specific non-interactive background motifs (inline SVG, zero external requests) -->
+<div class="theme-backdrop" aria-hidden="true">
+  <!-- Theme 1: Grand Line dotted map route to X + corner compass -->
+  <div class="bg-layer bg-grandline">
+    <svg viewBox="0 0 420 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <g opacity="0.22" fill="none" stroke="#6E4922">
+        <path d="M-20 790 C 90 730, 140 620, 260 580 S 390 420, 310 300 S 110 210, 330 105" stroke-width="3" stroke-dasharray="9 9" stroke-linecap="round"/>
+        <g transform="translate(334 98)" stroke="#A6261E" stroke-width="4" stroke-linecap="round">
+          <line x1="-11" y1="-11" x2="11" y2="11"/>
+          <line x1="11" y1="-11" x2="-11" y2="11"/>
+        </g>
+        <g transform="translate(52 804)" stroke-width="1.6">
+          <circle cx="0" cy="0" r="28"/>
+          <circle cx="0" cy="0" r="20" stroke-dasharray="3 4"/>
+          <polygon points="0,-34 5,-6 0,-12 -5,-6" fill="#6E4922"/>
+          <polygon points="0,34 5,6 0,12 -5,6" fill="none"/>
+          <polygon points="34,0 6,5 12,0 6,-5" fill="none"/>
+          <polygon points="-34,0 -6,5 -12,0 -6,-5" fill="none"/>
+        </g>
+        <circle cx="88" cy="726" r="18" stroke-dasharray="4 5" stroke-width="1.5"/>
+        <circle cx="352" cy="760" r="24" stroke-dasharray="4 6" stroke-width="1.5"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Theme 2: Galaxy starfield + concentric orbital rings -->
+  <div class="bg-layer bg-galaxy">
+    <svg viewBox="0 0 420 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <g fill="none" stroke="#38D9F5" opacity="0.16">
+        <ellipse cx="210" cy="180" rx="230" ry="74" transform="rotate(-14 210 180)" stroke-width="1.2"/>
+        <ellipse cx="210" cy="180" rx="165" ry="50" transform="rotate(-14 210 180)" stroke-width="1" stroke-dasharray="4 7"/>
+        <ellipse cx="360" cy="690" rx="180" ry="180" stroke-width="1" stroke-dasharray="5 9"/>
+      </g>
+      <g fill="#EEF4FF">
+        <circle cx="32" cy="48" r="1.4" opacity="0.75"/>
+        <circle cx="86" cy="94" r="1" opacity="0.55"/>
+        <circle cx="154" cy="42" r="1.8" opacity="0.85" fill="#F4C430"/>
+        <circle cx="248" cy="64" r="1.1" opacity="0.6"/>
+        <circle cx="344" cy="44" r="1.6" opacity="0.8"/>
+        <circle cx="388" cy="118" r="1.2" opacity="0.65" fill="#38D9F5"/>
+        <circle cx="26" cy="212" r="1.5" opacity="0.7"/>
+        <circle cx="394" cy="264" r="1.8" opacity="0.8" fill="#F4C430"/>
+        <circle cx="48" cy="368" r="1.1" opacity="0.5"/>
+        <circle cx="378" cy="410" r="1.4" opacity="0.7"/>
+        <circle cx="24" cy="526" r="1.6" opacity="0.75" fill="#38D9F5"/>
+        <circle cx="392" cy="566" r="1.2" opacity="0.6"/>
+        <circle cx="66" cy="688" r="1.5" opacity="0.7" fill="#F4C430"/>
+        <circle cx="192" cy="764" r="1.2" opacity="0.55"/>
+        <circle cx="338" cy="788" r="1.7" opacity="0.8"/>
+        <circle cx="42" cy="842" r="1.3" opacity="0.65"/>
+        <circle cx="282" cy="862" r="1.5" opacity="0.7" fill="#38D9F5"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Theme 3: Hutan fern side texture -->
+  <div class="bg-layer bg-hutan">
+    <svg viewBox="0 0 420 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <g fill="#5F9640" opacity="0.14">
+        <path d="M0 780 Q 48 748 84 794 Q 44 824 0 780 Z"/>
+        <path d="M0 840 Q 62 818 104 862 Q 52 892 0 840 Z"/>
+        <path d="M420 740 Q 368 708 332 752 Q 376 786 420 740 Z"/>
+        <path d="M420 816 Q 356 792 316 838 Q 368 866 420 816 Z"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Theme 4: Retro Arcade subtle scanlines -->
+  <div class="bg-layer bg-arcade"></div>
+</div>
+
+<!-- Theme 3 Overhead Leaf Canopy Arch (scrolls cleanly with top of viewport) -->
+<div class="hutan-canopy" aria-hidden="true">
+  <svg viewBox="0 0 800 92" preserveAspectRatio="none" focusable="false">
+    <path d="M0,0 L800,0 L800,30 Q740,58 680,26 Q615,52 545,20 Q475,38 400,16 Q325,38 255,20 Q185,52 120,26 Q60,58 0,30 Z" fill="#1E4D36"/>
+    <path d="M0,0 L800,0 L800,18 Q715,42 635,16 Q545,36 460,12 Q375,30 290,12 Q205,36 125,16 Q60,38 0,20 Z" fill="#3C7A47" opacity="0.88"/>
+    <path d="M-10,0 Q38,44 86,8 Q138,42 196,6 L196,0 Z" fill="#5F9640" opacity="0.65"/>
+    <path d="M604,0 L604,6 Q662,42 714,8 Q762,44 810,0 Z" fill="#5F9640" opacity="0.65"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="theme-row">
+      <button type="button" class="theme-btn" id="btn-lang">اردو</button>
+      <button type="button" class="theme-btn" id="btn-theme">👒 Grand Line</button>
+    </div>
+
+    <h1 id="game-title">🏴‍☠️ Treasure Hunt</h1>
+    <p class="subtitle" data-i18n="subtitle">Find all the treasures, and watch out for the bombs!</p>
+
+    <div class="group-name">
+      <!-- Grand Line ornament: simple geometric straw hat & anchor -->
+      <div class="group-ornament orn-grandline" aria-hidden="true">
+        <svg width="26" height="18" viewBox="0 0 26 18" fill="none">
+          <ellipse cx="13" cy="13.5" rx="12" ry="3.2" fill="#E0A11B" stroke="#2C1A0E" stroke-width="1.6"/>
+          <path d="M6.5 12.2 C6.5 5.2, 19.5 5.2, 19.5 12.2 Z" fill="#E0A11B" stroke="#2C1A0E" stroke-width="1.6"/>
+          <path d="M6.8 11.4 Q13 13 19.2 11.4" stroke="#A6261E" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+          <circle cx="8" cy="3.5" r="2" stroke="#0E636B" stroke-width="1.6"/>
+          <line x1="8" y1="5.5" x2="8" y2="15" stroke="#0E636B" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="4.5" y1="8.5" x2="11.5" y2="8.5" stroke="#0E636B" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M2.5 12 C3.5 16.2, 12.5 16.2, 13.5 12" stroke="#0E636B" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <!-- Galaxy ornament: geometric ringed planet -->
+      <div class="group-ornament orn-galaxy" aria-hidden="true">
+        <svg width="46" height="20" viewBox="0 0 46 20" fill="none">
+          <circle cx="23" cy="10" r="6.5" fill="#352D78" stroke="#38D9F5" stroke-width="1.5"/>
+          <ellipse cx="23" cy="10" rx="18" ry="4.5" transform="rotate(-14 23 10)" stroke="#F4C430" stroke-width="1.5"/>
+          <circle cx="4" cy="6" r="1.4" fill="#38D9F5"/>
+          <circle cx="42" cy="14" r="1.4" fill="#F4C430"/>
+        </svg>
+      </div>
+      <!-- Hutan ornament: twin geometric leaves -->
+      <div class="group-ornament orn-hutan" aria-hidden="true">
+        <svg width="44" height="16" viewBox="0 0 44 16" fill="none">
+          <path d="M2 12 Q10 2 20 8 Q12 15 2 12 Z" fill="#78AE54"/>
+          <path d="M42 12 Q34 2 24 8 Q32 15 42 12 Z" fill="#78AE54"/>
+          <circle cx="22" cy="8" r="2.2" fill="#F28C18"/>
+        </svg>
+      </div>
+      <!-- Arcade ornament: pixel bracket bars -->
+      <div class="group-ornament orn-arcade" aria-hidden="true">
+        <svg width="56" height="10" viewBox="0 0 56 10" fill="none">
+          <rect x="0" y="3" width="12" height="4" fill="#22E6FF"/>
+          <rect x="16" y="1" width="8" height="8" fill="#FF4DA6"/>
+          <rect x="28" y="1" width="8" height="8" fill="#FFE047"/>
+          <rect x="40" y="3" width="16" height="4" fill="#22E6FF"/>
+        </svg>
+      </div>
+
+      <div class="gn-small">GROUP</div>
+      <div class="gn-big">FIKRI SAHIB</div>
+    </div>
+  </header>
+
+  <main>
+    <div id="screen-menu">
+      <section class="santri" aria-labelledby="students-heading">
+        <h2 id="students-heading" data-i18n="students">Student Names: Fikri Sahib Group</h2>
+        <p class="hint" data-i18n="tickHint">Tick who is playing, use ▲▼ to set the playing order.</p>
+        <ol id="santri-list"></ol>
+      </section>
+
+      <section class="settings" aria-labelledby="settings-heading">
+        <h2 id="settings-heading" data-i18n="settings">⚙️ Treasure Settings</h2>
+        <p class="hint" id="settings-hint">All items together must not exceed the number of boxes.</p>
+        <div class="set-row">
+          <span class="lbl" data-i18n="rounds">🔄 Rounds</span>
+          <button type="button" id="grid-minus" aria-label="Decrease rounds">−</button>
+          <div class="num" id="num-grid" style="width:56px">3</div>
+          <button type="button" id="grid-plus" aria-label="Increase rounds">+</button>
+        </div>
+        <div class="set-row">
+          <span class="lbl" data-i18n="diamonds">💎 Diamonds</span>
+          <button type="button" data-set="diamonds" data-d="-1" aria-label="Decrease diamonds">−</button>
+          <div class="num" id="num-diamonds">2</div>
+          <button type="button" data-set="diamonds" data-d="1" aria-label="Increase diamonds">+</button>
+        </div>
+        <div class="set-row">
+          <span class="lbl" data-i18n="gold">💰 Gold Bags</span>
+          <button type="button" data-set="gold" data-d="-1" aria-label="Decrease gold bags">−</button>
+          <div class="num" id="num-gold">3</div>
+          <button type="button" data-set="gold" data-d="1" aria-label="Increase gold bags">+</button>
+        </div>
+        <div class="set-row">
+          <span class="lbl" data-i18n="bombs">💣 Bombs</span>
+          <button type="button" data-set="bombs" data-d="-1" aria-label="Decrease bombs">−</button>
+          <div class="num" id="num-bombs">5</div>
+          <button type="button" data-set="bombs" data-d="1" aria-label="Increase bombs">+</button>
+        </div>
+        <div class="set-row">
+          <span class="lbl" data-i18n="diamondPts">💎 Diamond Points</span>
+          <button type="button" data-points="diamond" data-d="-5" aria-label="Decrease diamond points">−</button>
+          <div class="num" id="pts-diamond">50</div>
+          <button type="button" data-points="diamond" data-d="5" aria-label="Increase diamond points">+</button>
+        </div>
+        <div class="set-row">
+          <span class="lbl" data-i18n="goldPts">💰 Gold Points</span>
+          <button type="button" data-points="gold" data-d="-5" aria-label="Decrease gold points">−</button>
+          <div class="num" id="pts-gold">15</div>
+          <button type="button" data-points="gold" data-d="5" aria-label="Increase gold points">+</button>
+        </div>
+        <div class="set-row">
+          <span class="lbl" data-i18n="bombPts">💣 Bomb Points</span>
+          <button type="button" data-points="bomb" data-d="-5" aria-label="Decrease bomb points">−</button>
+          <div class="num" id="pts-bomb">30</div>
+          <button type="button" data-points="bomb" data-d="5" aria-label="Increase bomb points">+</button>
+        </div>
+      </section>
+
+      <button type="button" class="btn" id="btn-start" data-i18n="start">▶️ Start Game</button>
+    </div>
+
+    <div id="screen-game" style="display:none">
+      <div class="contents" id="contents"></div>
+      <div class="ticker" id="ticker">
+        <div class="ticker-viewport">
+          <span class="ticker-track" id="ticker-track"></span>
+        </div>
+        <button type="button" class="ticker-toggle" id="btn-ticker-toggle" aria-label="Pause score ticker" aria-pressed="false">❚❚</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+
+      <div class="legend">
+        <span id="leg-diamond">💎 Diamond +50</span><span id="leg-gold">💰 Gold +15</span><span id="leg-bomb">💣 Bomb −30</span><span data-i18n="empty">🕳️ Empty 0</span>
+      </div>
+
+      <button type="button" class="btn" id="btn-new" data-i18n="shuffle">🔀 Shuffle Again</button>
+      <button type="button" class="btn secondary" id="btn-menu" data-i18n="menu">⬅️ Back to Menu</button>
+    </div>
+  </main>
+</div>
+
+<div id="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-pos">
+  <div class="reveal-card" id="reveal-card">
+    <div class="reveal-pos" id="reveal-pos"></div>
+    <div class="reveal-name" id="reveal-name"></div>
+    <div class="reveal-score" id="reveal-score"></div>
+  </div>
+</div>
+
+<div id="reveal-order" role="dialog" aria-modal="true" aria-labelledby="new-order-title">
+  <div class="winner-card">
+    <h2 id="new-order-title">🔀 New Playing Order</h2>
+    <div class="rank-list" id="new-order-list"></div>
+    <button type="button" class="btn" id="btn-lets-play">▶️ Let's Play!</button>
+  </div>
+</div>
+
+<div id="winner" role="dialog" aria-modal="true" aria-labelledby="winner-heading">
+  <div class="winner-card">
+    <h2 id="winner-heading">🏆 Winners</h2>
+    <p class="sub2" id="winner-sub"></p>
+    <div class="podium" id="podium"></div>
+    <div class="rank-list" id="rank-list"></div>
+    <button type="button" class="btn" id="btn-again">🔄 Play Again</button>
+    <button type="button" class="btn secondary" id="btn-winner-menu" data-i18n="menu">⬅️ Back to Menu</button>
+  </div>
+</div>
+
+<script>
+var LANG = 'en';
+try{ LANG = localStorage.getItem('harta-karun-bahasa') || 'en'; }catch(e){}
+var SET = {rounds:3, diamonds:2, gold:3, bombs:5, points:{diamond:50, gold:15, bomb:30}};
+try{ var savedSet = JSON.parse(localStorage.getItem('harta-karun-atur') || 'null');
+  if(savedSet && savedSet.diamonds !== undefined){
+    SET = {rounds:savedSet.rounds || 3, diamonds:savedSet.diamonds, gold:savedSet.gold, bombs:savedSet.bombs,
+           points:savedSet.points || {diamond:50, gold:15, bomb:30}};
+  } }catch(e){}
+function treasureTotal(){ return SET.diamonds + SET.gold; }
+function boxCount(){ return Math.max(players,1) * SET.rounds; }
+function emptyCount(){ return boxCount() - SET.diamonds - SET.gold - SET.bombs; }
+function fitItemsToBoxes(){
+  var cap = boxCount();
+  var total = SET.diamonds + SET.gold + SET.bombs;
+  if(total === cap) return;
+  if(total <= 0){ SET.diamonds = 2; SET.gold = 3; SET.bombs = 5; total = 10; }
+  var raw = ['diamonds','gold','bombs'].map(function(k){ return SET[k] * cap / total; });
+  var base = raw.map(function(v){ return Math.floor(v); });
+  var left = cap - base[0] - base[1] - base[2];
+  var frac = raw.map(function(v, i){ return {i:i, f:v - base[i]}; })
+                .sort(function(a, b){ return b.f - a.f; });
+  for(var n=0;n<left;n++) base[frac[n % 3].i]++;
+  SET.diamonds = base[0]; SET.gold = base[1]; SET.bombs = base[2];
+  if(treasureTotal() < 1){ SET.gold = 1; if(SET.bombs > 0) SET.bombs--; }
+  try{ localStorage.setItem('harta-karun-atur', JSON.stringify(SET)); }catch(e){}
+}
+var SANTRI = ["ABDULLAH SHAMSHER","ABDULLAH SİKANDAR","ARHAM BİLAL","ARMAN BİLAL","JAVAAD SAJID","M. ALİ HASSAN WASEEM","M. AYAN SARFRAZ","M. SAMEER KHADİM HUSSAİN","TALHA ROUF"];
+var playerNames = ['Player 1','Player 2'];
+function defaultName(p){ return 'Player ' + (p+1); }
+var board = [], opened = [], scores = [0,0], turn = 0, players = 2, found = 0, over = false, picks = 0;
+
+function prefersReducedMotion(){
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function triggerTitleSheen(){
+  if(prefersReducedMotion()) return;
+  var title = document.getElementById('game-title');
+  if(!title) return;
+  title.classList.remove('sheen-run');
+  void title.offsetWidth;
+  title.classList.add('sheen-run');
+}
+
+function spawnTileBurst(el, kind){
+  if(prefersReducedMotion() || !el) return;
+  var rect = el.getBoundingClientRect();
+  var cx = rect.left + rect.width / 2;
+  var cy = rect.top + rect.height / 2;
+  var palette = THEMES[themeIdx].confetti;
+  var burstColors = kind === 'bomb'
+    ? [getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() || '#A6261E', '#FFFFFF']
+    : (kind === 'empty' ? [palette[3] || '#999999'] : [palette[0], palette[1], palette[2]]);
+  var count = kind === 'empty' ? 5 : 8;
+  for(var i=0;i<count;i++){
+    var angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+    var dist = 22 + Math.random() * 20;
+    var s = document.createElement('span');
+    s.className = 'spark';
+    s.style.left = (cx - 4) + 'px';
+    s.style.top = (cy - 4) + 'px';
+    s.style.background = burstColors[i % burstColors.length];
+    s.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+    s.style.setProperty('--dy', Math.round(Math.sin(angle) * dist) + 'px');
+    document.body.appendChild(s);
+    setTimeout((function(node){ return function(){ if(node.parentNode) node.parentNode.removeChild(node); }; })(s), 420);
+  }
+}
+
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function newGame(){
+  board = [];
+  for(var i=0;i<SET.diamonds;i++) board.push('diamond');
+  for(var i=0;i<SET.gold;i++) board.push('gold');
+  for(var i=0;i<SET.bombs;i++) board.push('bomb');
+  while(board.length < boxCount()) board.push('empty');
+  shuffle(board);
+  opened = new Array(boxCount()).fill(false);
+  scores = []; for(var i=0;i<players;i++) scores.push(0);
+  turn = 0; found = 0; over = false; picks = 0;
+  document.getElementById('contents').innerHTML =
+    '<div class="item">💎 ×' + SET.diamonds + '<small>' + T('cDiamonds') + '</small></div>' +
+    '<div class="item">💰 ×' + SET.gold + '<small>' + T('cGold') + '</small></div>' +
+    '<div class="item">💣 ×' + SET.bombs + '<small>' + T('cBombs') + '</small></div>' +
+    '<div class="item">🕳️ ×' + emptyCount() + '<small>' + T('cEmpty') + '</small></div>';
+  render();
+}
+
+function render(){
+  var rankedNow = scores.map(function(s, i){ return {name: playerNames[i], score: s, turn: i === turn && !over}; })
+                        .sort(function(a, b){ return b.score - a.score; });
+  var medalsNow = ['🥇','🥈','🥉'];
+  var tickText = rankedNow.map(function(r, i){
+    return (medalsNow[i] || (i+1) + '.') + ' ' + r.name + ' ' + r.score + (r.turn ? ' ▶' : '');
+  }).join('   •   ') + '   •   ';
+  document.getElementById('ticker-track').textContent = tickText + tickText;
+  var st = document.getElementById('status');
+  if(over){
+    if(players === 1) st.textContent = T('allFound') + scores[0];
+    else {
+      var best = Math.max.apply(null, scores);
+      var winners = [];
+      scores.forEach(function(s, i){ if(s === best) winners.push(playerNames[i]); });
+      st.textContent = winners.length > 1
+        ? T('tie') + winners.join(', ') + ' (' + best + ')'
+        : '🏆 ' + winners[0] + T('wins') + '(' + best + ')';
+    }
+  } else {
+    st.textContent = (players > 1 ? T('turn') + playerNames[turn] + ' — ' : '') +
+                     T('treasures') + found + '/' + treasureTotal();
+  }
+  var g = document.getElementById('grid');
+  g.style.gridTemplateColumns = 'repeat(5,minmax(0,1fr))';
+  g.innerHTML = '';
+  board.forEach(function(kind, idx){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cell' + (opened[idx] ? ' open' : '') + (opened[idx] && kind==='bomb' ? ' boom' : '');
+    if(opened[idx]){
+      b.disabled = true;
+      b.textContent = kind==='diamond' ? '💎' : kind==='gold' ? '💰' : kind==='bomb' ? '💣' : '🕳️';
+      b.setAttribute('aria-label', 'Box ' + (idx + 1) + ': ' + kind);
+    } else {
+      var mark = document.createElement('span');
+      mark.className = 'cell-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '?';
+      b.appendChild(mark);
+      b.setAttribute('aria-label', 'Box ' + (idx + 1));
+    }
+    b.addEventListener('click', function(){ pick(idx, b); });
+    g.appendChild(b);
+  });
+}
+
+function pick(idx, btnEl){
+  if(over || opened[idx]) return;
+  opened[idx] = true;
+  var kind = board[idx];
+  spawnTileBurst(btnEl, kind);
+  if(kind === 'diamond'){ scores[turn] += SET.points.diamond; found++; }
+  else if(kind === 'gold'){ scores[turn] += SET.points.gold; found++; }
+  else if(kind === 'bomb'){ scores[turn] -= SET.points.bomb; }
+  picks++;
+  if(found >= treasureTotal()) over = true;
+  else turn = (turn + 1) % players;
+  render();
+  if(over) setTimeout(revealPositions, 700);
+}
+
+function revealPositions(){
+  var ranked = scores.map(function(s, i){ return {name: playerNames[i], score: s}; })
+                     .sort(function(a, b){ return b.score - a.score; });
+  var seq = ranked.slice().reverse();
+  var box = document.getElementById('reveal');
+  var card = document.getElementById('reveal-card');
+  var medals = ['🥇','🥈','🥉'];
+  box.classList.add('on');
+  var step = 0;
+  function show(){
+    if(step >= seq.length){
+      box.classList.remove('on');
+      showWinner();
+      return;
+    }
+    var pos = ranked.length - step;
+    var r = seq[step];
+    document.getElementById('reveal-pos').textContent =
+      (medals[pos-1] ? medals[pos-1] + ' ' : '') + T('position') + pos;
+    document.getElementById('reveal-name').textContent = r.name;
+    document.getElementById('reveal-score').textContent = r.score;
+    card.classList.remove('reveal-anim');
+    void card.offsetWidth;
+    card.classList.add('reveal-anim');
+    step++;
+    setTimeout(show, pos === 1 ? 1600 : 950);
+  }
+  show();
+}
+
+function showWinner(temp){
+  var ranked = scores.map(function(s, i){ return {name: playerNames[i], score: s}; })
+                     .sort(function(a, b){ return b.score - a.score; });
+  if(!temp && players > 1){
+    var rankedNames = ranked.map(function(r){ return r.name; });
+    var rest = ORDER.filter(function(n){ return rankedNames.indexOf(n) < 0; });
+    ORDER = rankedNames.concat(rest);
+    try{ localStorage.setItem('harta-karun-urutan', JSON.stringify(ORDER)); }catch(e){}
+    playerNames = rankedNames.slice();
+    renderSantriList();
+  }
+  var top = ranked.slice(0, 3);
+  var medals = ['🥇','🥈','🥉'];
+  var heights = [84, 60, 42];
+  var order = top.length === 3 ? [1, 0, 2] : top.map(function(_, i){ return i; });
+  var pod = document.getElementById('podium');
+  pod.innerHTML = '';
+  order.forEach(function(idx){
+    var r = top[idx];
+    var d = document.createElement('div');
+    d.className = 'pod' + (idx === 0 ? ' first' : '');
+    d.innerHTML = '<div class="medal">' + medals[idx] + '</div>' +
+      '<div class="pname"></div><div class="pscore">' + r.score + '</div>' +
+      '<div class="bar" data-h="' + heights[idx] + '">' + (idx + 1) + '</div>';
+    d.querySelector('.pname').textContent = r.name;
+    pod.appendChild(d);
+  });
+  document.querySelector('#winner .winner-card h2').textContent =
+    temp ? '🔄 ' + (picks / players) + T('roundFinished') : T('winners');
+  document.getElementById('winner-sub').textContent = temp
+    ? T('tempLeaders')
+    : (players === 1 ? T('allFound') : T('champion') + top[0].name + ' 🎉');
+  var rl = document.getElementById('rank-list');
+  rl.innerHTML = '';
+  ranked.forEach(function(r, i){
+    var row = document.createElement('div');
+    row.className = 'rank-row';
+    row.style.animationDelay = (1.1 + i * 0.18) + 's';
+    row.innerHTML = '<span class="pos">' + (i+1) + '</span><span class="rname"></span><span class="rscore">' + r.score + '</span>';
+    row.querySelector('.rname').textContent = r.name;
+    rl.appendChild(row);
+  });
+  document.getElementById('btn-again').textContent = temp ? T('continueBtn') : T('playAgain');
+  document.getElementById('btn-winner-menu').style.display = temp ? 'none' : 'flex';
+  var w = document.getElementById('winner');
+  w.querySelectorAll('.confetti').forEach(function(c){ c.remove(); });
+  if(!prefersReducedMotion()){
+    var colors = THEMES[themeIdx].confetti;
+    for(var i=0;i<70;i++){
+      var c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random()*100 + '%';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2.2 + Math.random()*2) + 's';
+      c.style.animationDelay = (Math.random()*0.9) + 's';
+      w.appendChild(c);
+    }
+  }
+  w.classList.add('on');
+  requestAnimationFrame(function(){
+    setTimeout(function(){
+      pod.querySelectorAll('.bar').forEach(function(b){
+        b.style.height = b.getAttribute('data-h') + 'px';
+      });
+    }, prefersReducedMotion() ? 0 : 80);
+  });
+}
+function hideWinner(){ document.getElementById('winner').classList.remove('on'); }
+function showScreen(game){
+  document.getElementById('screen-menu').style.display = game ? 'none' : 'block';
+  document.getElementById('screen-game').style.display = game ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+document.getElementById('btn-start').addEventListener('click', function(){
+  showScreen(true);
+  newGame();
+});
+document.getElementById('btn-menu').addEventListener('click', function(){ showScreen(false); });
+document.getElementById('btn-again').addEventListener('click', function(){
+  var temp = document.getElementById('btn-again').textContent === T('continueBtn');
+  hideWinner();
+  if(temp) return;
+  showNewOrder();
+});
+function showNewOrder(){
+  document.getElementById('new-order-title').textContent = T('newOrder');
+  document.getElementById('btn-lets-play').textContent = T('letsPlay');
+  var list = document.getElementById('new-order-list');
+  list.innerHTML = '';
+  playerNames.forEach(function(name, i){
+    var row = document.createElement('div');
+    row.className = 'rank-row';
+    row.style.animationDelay = (i * 0.22) + 's';
+    row.innerHTML = '<span class="pos">' + (i+1) + '</span><span class="rname"></span>';
+    row.querySelector('.rname').textContent = name;
+    list.appendChild(row);
+  });
+  document.getElementById('reveal-order').style.display = 'flex';
+}
+document.getElementById('btn-lets-play').addEventListener('click', function(){
+  document.getElementById('reveal-order').style.display = 'none';
+  newGame();
+});
+document.getElementById('btn-winner-menu').addEventListener('click', function(){
+  hideWinner();
+  showScreen(false);
+});
+document.getElementById('btn-new').addEventListener('click', newGame);
+
+/* Keyboard Escape support for dialogs (R-32) */
+document.addEventListener('keydown', function(ev){
+  if(ev.key !== 'Escape') return;
+  var win = document.getElementById('winner');
+  var ord = document.getElementById('reveal-order');
+  if(ord.style.display === 'flex'){
+    ord.style.display = 'none';
+  } else if(win.classList.contains('on')){
+    hideWinner();
+  }
+});
+
+/* Ticker pause/play control (R-39) */
+document.getElementById('btn-ticker-toggle').addEventListener('click', function(){
+  var ticker = document.getElementById('ticker');
+  var paused = ticker.classList.toggle('paused');
+  this.setAttribute('aria-pressed', paused ? 'true' : 'false');
+  this.setAttribute('aria-label', paused ? 'Resume score ticker' : 'Pause score ticker');
+  this.textContent = paused ? '▶' : '❚❚';
+});
+
+var ORDER = SANTRI.slice();
+try{
+  var savedOrder = JSON.parse(localStorage.getItem('harta-karun-urutan') || 'null');
+  if(savedOrder && savedOrder.length === SANTRI.length) ORDER = savedOrder;
+}catch(e){}
+var TICKED = {};
+SANTRI.forEach(function(n){ TICKED[n] = true; });
+try{
+  JSON.parse(localStorage.getItem('harta-karun-tidak-ikut') || '[]')
+    .forEach(function(n){ TICKED[n] = false; });
+}catch(e){}
+
+function renderSantriList(){
+  var ol = document.getElementById('santri-list');
+  ol.innerHTML = '';
+  var turnNo = 0;
+  ORDER.forEach(function(name, idx){
+    var li = document.createElement('li');
+    if(!TICKED[name]) li.className = 'off';
+    var badge = '';
+    if(TICKED[name]){ turnNo++; badge = turnNo; }
+    li.innerHTML =
+      '<span class="ord-badge' + (TICKED[name] ? ' on' : '') + '">' + badge + '</span>' +
+      '<label><input type="checkbox" class="ikut"' + (TICKED[name] ? ' checked' : '') + '>' +
+      '<span class="nm"></span></label>' +
+      '<button type="button" class="ord-btn" data-dir="-1" aria-label="Move up">▲</button>' +
+      '<button type="button" class="ord-btn" data-dir="1" aria-label="Move down">▼</button>';
+    li.querySelector('.nm').textContent = name;
+    li.querySelector('.ikut').addEventListener('change', function(){
+      TICKED[name] = this.checked;
+      rebuildPickers();
+    });
+    li.querySelectorAll('.ord-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var j = idx + parseInt(btn.getAttribute('data-dir'), 10);
+        if(j < 0 || j >= ORDER.length) return;
+        var t = ORDER[idx]; ORDER[idx] = ORDER[j]; ORDER[j] = t;
+        try{ localStorage.setItem('harta-karun-urutan', JSON.stringify(ORDER)); }catch(e){}
+        rebuildPickers();
+      });
+    });
+    ol.appendChild(li);
+  });
+}
+function rebuildPickers(){
+  var names = ORDER.filter(function(n){ return TICKED[n]; });
+  if(names.length === 0){
+    TICKED[ORDER[0]] = true;
+    names = [ORDER[0]];
+  }
+  players = names.length;
+  playerNames = names.slice();
+  try{
+    var off = SANTRI.filter(function(n){ return !TICKED[n]; });
+    localStorage.setItem('harta-karun-tidak-ikut', JSON.stringify(off));
+  }catch(e){}
+  fitItemsToBoxes();
+  renderSantriList();
+  renderSettings();
+  newGame();
+}
+rebuildPickers();
+
+var THEMES = [
+  {id:'grandline', label:'👒 Grand Line', confetti:['#E0A11B','#A6261E','#0E636B','#2C1A0E','#FFF8E7']},
+  {id:'galaxy',    label:'🪐 Galaxy',     confetti:['#F4C430','#38D9F5','#9D94FF','#EEF4FF','#352D78']},
+  {id:'hutan',     label:'🌿 Hutan',      confetti:['#F28C18','#1E4D36','#5F9640','#5C3A21','#FCFBF2']},
+  {id:'arcade',    label:'🕹️ Arcade',     confetti:['#FFE047','#22E6FF','#FF4DA6','#F4F6FF','#393954']}
+];
+var themeIdx = 0;
+try{
+  var savedTheme = localStorage.getItem('harta-karun-tema-anak');
+  THEMES.forEach(function(t, i){ if(t.id === savedTheme) themeIdx = i; });
+}catch(e){}
+var themeSwitchTimer = null;
+function applyTheme(animate){
+  if(animate && !prefersReducedMotion()){
+    document.documentElement.classList.add('theme-switching');
+    clearTimeout(themeSwitchTimer);
+    themeSwitchTimer = setTimeout(function(){
+      document.documentElement.classList.remove('theme-switching');
+    }, 220);
+  }
+  document.documentElement.setAttribute('data-kid', THEMES[themeIdx].id);
+  document.getElementById('btn-theme').textContent = THEMES[themeIdx].label;
+  try{ localStorage.setItem('harta-karun-tema-anak', THEMES[themeIdx].id); }catch(e){}
+  triggerTitleSheen();
+}
+document.getElementById('btn-theme').addEventListener('click', function(){
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  applyTheme(true);
+});
+applyTheme(false);
+
+function renderSettings(){
+  document.getElementById('num-grid').textContent = SET.rounds;
+  document.getElementById('settings-hint').textContent =
+    (typeof I18N !== 'undefined' ? T('hint')(players, SET.rounds, boxCount(), SET.diamonds, SET.gold, SET.bombs, emptyCount())
+                             : players + ' players × ' + SET.rounds + ' rounds = ' + boxCount() + ' boxes');
+  document.getElementById('num-diamonds').textContent = SET.diamonds;
+  document.getElementById('num-gold').textContent = SET.gold;
+  document.getElementById('num-bombs').textContent = SET.bombs;
+  document.getElementById('pts-diamond').textContent = SET.points.diamond;
+  document.getElementById('pts-gold').textContent = SET.points.gold;
+  document.getElementById('pts-bomb').textContent = SET.points.bomb;
+  document.getElementById('leg-diamond').textContent = T('legDiamond') + SET.points.diamond;
+  document.getElementById('leg-gold').textContent = T('legGold') + SET.points.gold;
+  document.getElementById('leg-bomb').textContent = T('legBomb') + SET.points.bomb;
+}
+document.querySelectorAll('[data-set]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var key = btn.getAttribute('data-set');
+    var d = parseInt(btn.getAttribute('data-d'), 10);
+    var min = 0;
+    var total = SET.diamonds + SET.gold + SET.bombs;
+    var next = SET[key] + d;
+    if(next < min) return;
+    if(d < 0 && (key==='diamonds'||key==='gold') && treasureTotal() <= 1) return;
+    if(d > 0 && total >= boxCount()) return;
+    SET[key] = next;
+    try{ localStorage.setItem('harta-karun-atur', JSON.stringify(SET)); }catch(e){}
+    renderSettings();
+    newGame();
+  });
+});
+document.querySelectorAll('[data-points]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var key = btn.getAttribute('data-points');
+    var d = parseInt(btn.getAttribute('data-d'), 10);
+    SET.points[key] = Math.max(0, Math.min(200, SET.points[key] + d));
+    try{ localStorage.setItem('harta-karun-atur', JSON.stringify(SET)); }catch(e){}
+    renderSettings();
+  });
+});
+function setRounds(n){
+  SET.rounds = Math.max(1, Math.min(10, n));
+  fitItemsToBoxes();
+  try{ localStorage.setItem('harta-karun-atur', JSON.stringify(SET)); }catch(e){}
+  renderSettings();
+  newGame();
+}
+document.getElementById('grid-minus').addEventListener('click', function(){ setRounds(SET.rounds - 1); });
+document.getElementById('grid-plus').addEventListener('click', function(){ setRounds(SET.rounds + 1); });
+var I18N = {
+  en:{subtitle:'Find all the treasures, and watch out for the bombs!',
+      students:'Student Names: Fikri Sahib Group',
+      tickHint:'Tick who is playing, use ▲▼ to set the playing order.',
+      settings:'⚙️ Treasure Settings', rounds:'🔄 Rounds', diamonds:'💎 Diamonds',
+      gold:'💰 Gold Bags', bombs:'💣 Bombs', diamondPts:'💎 Diamond Points',
+      goldPts:'💰 Gold Points', bombPts:'💣 Bomb Points', start:'▶️ Start Game',
+      shuffle:'🔀 Shuffle Again', menu:'⬅️ Back to Menu', empty:'🕳️ Empty 0',
+      turn:'Turn: ', treasures:'Treasures: ', wins:' wins! ', tie:'🤝 Tie: ',
+      allFound:'🎉 All treasures found! Score: ', winners:'🏆 Winners',
+      champion:'Champion: ', position:'POSITION ', newOrder:'🔀 New Playing Order', letsPlay:'▶️ Let\'s Play!', playAgain:'🔄 Play Again', continueBtn:'▶️ Continue',
+      tempLeaders:'Temporary leaders — keep going!', roundFinished:' Finished!',
+      cDiamonds:'Diamonds', cGold:'Gold Bags', cBombs:'Bombs', cEmpty:'Empty',
+      legDiamond:'💎 Diamond +', legGold:'💰 Gold +', legBomb:'💣 Bomb −',
+      hint:function(p,r,b,d,g,bo,e){return p+' players × '+r+' rounds = '+b+' boxes: 💎'+d+' 💰'+g+' 💣'+bo+' 🕳️'+e+' empty. Every player gets '+r+' turns. Fair!';}},
+  ur:{subtitle:'تمام خزانے تلاش کریں، اور بموں سے بچ کر رہیں!',
+      students:'طلبہ کے نام — فکری صاحب گروپ',
+      tickHint:'جو کھیل رہے ہیں ان پر نشان لگائیں، ▲▼ سے ترتیب مقرر کریں۔',
+      settings:'⚙️ خزانے کی ترتیبات', rounds:'🔄 راؤنڈ', diamonds:'💎 ہیرے',
+      gold:'💰 سونے کے تھیلے', bombs:'💣 بم', diamondPts:'💎 ہیرے کے پوائنٹس',
+      goldPts:'💰 سونے کے پوائنٹس', bombPts:'💣 بم کے پوائنٹس', start:'▶️ کھیل شروع کریں',
+      shuffle:'🔀 دوبارہ ملائیں', menu:'⬅️ مینو پر واپس', empty:'🕳️ خالی 0',
+      turn:'باری: ', treasures:'خزانے: ', wins:' جیت گیا! ', tie:'🤝 برابر: ',
+      allFound:'🎉 تمام خزانے مل گئے! اسکور: ', winners:'🏆 فاتحین',
+      champion:'چیمپئن: ', position:'پوزیشن ', newOrder:'🔀 نئی ترتیب', letsPlay:'▶️ چلیں کھیلیں!', playAgain:'🔄 دوبارہ کھیلیں', continueBtn:'▶️ جاری رکھیں',
+      tempLeaders:'عارضی آگے والے — جاری رکھیں!', roundFinished:' ختم!',
+      cDiamonds:'ہیرے', cGold:'سونے کے تھیلے', cBombs:'بم', cEmpty:'خالی',
+      legDiamond:'💎 ہیرا +', legGold:'💰 سونا +', legBomb:'💣 بم −',
+      hint:function(p,r,b,d,g,bo,e){return p+' کھلاڑی × '+r+' راؤنڈ = '+b+' خانے: 💎'+d+' 💰'+g+' 💣'+bo+' 🕳️'+e+' خالی۔ ہر کھلاڑی کو '+r+' باریاں ملیں گی۔ انصاف!';}}
+};
+function T(k){ return (typeof I18N !== 'undefined' && I18N[LANG]) ? I18N[LANG][k] : k; }
+function applyLang(){
+  document.documentElement.lang = LANG === 'ur' ? 'ur' : 'en';
+  document.documentElement.dir = LANG === 'ur' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    el.textContent = T(el.getAttribute('data-i18n'));
+  });
+  document.getElementById('btn-lang').textContent = LANG === 'ur' ? 'English' : 'اردو';
+  try{ localStorage.setItem('harta-karun-bahasa', LANG); }catch(e){}
+  renderSettings();
+  newGame();
+}
+document.getElementById('btn-lang').addEventListener('click', function(){
+  LANG = LANG === 'ur' ? 'en' : 'ur';
+  applyLang();
+});
+
+renderSettings();
+applyLang();
+</script>
+</body>
+</html>
